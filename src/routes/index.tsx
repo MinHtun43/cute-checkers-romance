@@ -13,10 +13,10 @@ export const Route = createFileRoute("/")({
         content:
           "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions.",
       },
-      { property: "og:title", content: "Love Checkers — Private 2-Player Draughts" },
+      { property: "og:title", content: "Love Checkers — Private 2-Player Draughts Online" },
       {
         property: "og:description",
-        content: "Create a private room, share the code, and play cute real-time checkers together.",
+        content: "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -77,10 +77,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Love Checkers" },
-      { name: "description", content: "A cute private 2-player checkers game." },
+      { title: "Love Checkers — Private 2-Player Draughts Online" },
+      { name: "description", content: "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:title", content: "Love Checkers — Private 2-Player Draughts Online" },
+      { name: "twitter:title", content: "Love Checkers — Private 2-Player Draughts Online" },
+      { property: "og:description", content: "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions." },
+      { name: "twitter:description", content: "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f14f060a-022b-4d59-8c4d-3a9a6d6c59ce" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f14f060a-022b-4d59-8c4d-3a9a6d6c59ce" },
     ],
     links: [
       {
