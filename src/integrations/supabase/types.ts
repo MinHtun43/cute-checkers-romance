@@ -14,16 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      room_players: {
+        Row: {
+          created_at: string
+          player_id: string
+          room_id: string
+          seat: string
+        }
+        Insert: {
+          created_at?: string
+          player_id: string
+          room_id: string
+          seat: string
+        }
+        Update: {
+          created_at?: string
+          player_id?: string
+          room_id?: string
+          seat?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_players_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rooms: {
         Row: {
           board: Json
           code: string
           created_at: string
           id: string
-          p1_id: string
           p1_name: string
           p1_score: number
-          p2_id: string | null
+          p2_joined: boolean
           p2_name: string
           p2_score: number
           status: string
@@ -36,10 +64,9 @@ export type Database = {
           code: string
           created_at?: string
           id?: string
-          p1_id: string
           p1_name?: string
           p1_score?: number
-          p2_id?: string | null
+          p2_joined?: boolean
           p2_name?: string
           p2_score?: number
           status?: string
@@ -52,10 +79,9 @@ export type Database = {
           code?: string
           created_at?: string
           id?: string
-          p1_id?: string
           p1_name?: string
           p1_score?: number
-          p2_id?: string | null
+          p2_joined?: boolean
           p2_name?: string
           p2_score?: number
           status?: string
@@ -70,7 +96,117 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      commit_move: {
+        Args: {
+          p_board: Json
+          p_code: string
+          p_player_id: string
+          p_turn: string
+          p_winner: string
+        }
+        Returns: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_name: string
+          p1_score: number
+          p2_joined: boolean
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      create_room: {
+        Args: {
+          p_board: Json
+          p_code: string
+          p_name: string
+          p_player_id: string
+        }
+        Returns: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_name: string
+          p1_score: number
+          p2_joined: boolean
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      join_room: {
+        Args: { p_code: string; p_name: string; p_player_id: string }
+        Returns: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_name: string
+          p1_score: number
+          p2_joined: boolean
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      rematch: {
+        Args: { p_board: Json; p_code: string; p_player_id: string }
+        Returns: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_name: string
+          p1_score: number
+          p2_joined: boolean
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      room_seat: {
+        Args: { p_code: string; p_player_id: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
