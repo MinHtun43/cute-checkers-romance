@@ -14,7 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      rooms: {
+        Row: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_id: string
+          p1_name: string
+          p1_score: number
+          p2_id: string | null
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        Insert: {
+          board: Json
+          code: string
+          created_at?: string
+          id?: string
+          p1_id: string
+          p1_name?: string
+          p1_score?: number
+          p2_id?: string | null
+          p2_name?: string
+          p2_score?: number
+          status?: string
+          turn?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Update: {
+          board?: Json
+          code?: string
+          created_at?: string
+          id?: string
+          p1_id?: string
+          p1_name?: string
+          p1_score?: number
+          p2_id?: string | null
+          p2_name?: string
+          p2_score?: number
+          status?: string
+          turn?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
