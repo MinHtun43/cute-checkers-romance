@@ -184,7 +184,7 @@ function RoomPage() {
         p_player_id: deviceId ?? "",
         p_board: serialize(nextBoard),
         p_turn: nextTurn === 1 ? "p1" : "p2",
-        p_winner: winner ? (winner === 1 ? "p1" : "p2") : null,
+        p_winner: (winner ? (winner === 1 ? "p1" : "p2") : null) as unknown as string,
       });
 
       if (data) setRoom(data as unknown as Room);
