@@ -42,13 +42,11 @@ function Home() {
     setNickname(name || "Player 1");
     for (let attempt = 0; attempt < 6; attempt++) {
       const code = randomCode();
-      const { error: err } = await supabase.from("rooms").insert({
-        code,
-        board: serialize(initialBoard()),
-        turn: "p1",
-        status: "waiting",
-        p1_id: getDeviceId(),
-        p1_name: name || "Player 1",
+      const { error: err } = await supabase.rpc("create_room", {
+        p_code: code,
+        p_player_id: getDeviceId(),
+        p_name: name || "Player 1",
+        p_board: serialize(initialBoard()),
       });
       if (!err) {
         void navigate({ to: "/room/$code", params: { code } });
