@@ -232,18 +232,11 @@ function RoomPage() {
     const fresh = initialBoard();
     setLocalBoard(null);
     setLastMove(null);
-    const { data } = await supabase
-      .from("rooms")
-      .update({
-        board: serialize(fresh),
-        turn: "p1",
-        winner: null,
-        status: "playing",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", room.id)
-      .select()
-      .maybeSingle();
+    const { data } = await supabase.rpc("rematch", {
+      p_code: code,
+      p_player_id: deviceId ?? "",
+      p_board: serialize(fresh),
+    });
     if (data) setRoom(data as unknown as Room);
   }
 
