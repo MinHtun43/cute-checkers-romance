@@ -173,18 +173,22 @@ function RoomPage() {
     async (nextBoard: Board, nextTurn: Player) => {
       if (!room) return;
       const winner = checkWinner(nextBoard, nextTurn);
-      const patch: Record<string, unknown> = {
+      const patch = {
         board: serialize(nextBoard),
         turn: nextTurn === 1 ? "p1" : "p2",
         updated_at: new Date().toISOString(),
+        ...(winner
+          ? {
+              winner: winner === 1 ? "p1" : "p2",
+              status: "ended",
+              ...(winner === 1
+                ? { p1_score: room.p1_score + 1 }
+                : { p2_score: room.p2_score + 1 }),
+            }
+          : {}),
       };
-      if (winner) {
-        patch['winner'] = winner === 1 ? "p1" : "p2";
-        patch['status'] = "ended";
-        patch[winner === 1 ? "p1_score" : "p2_score"] =
-          (winner === 1 ? room.p1_score : room.p2_score) + 1;
-      }
       const { data } = await supabase.from("rooms").update(patch).eq("id", room.id).select().maybeSingle();
+
       if (data) setRoom(data as unknown as Room);
     },
     [room],
