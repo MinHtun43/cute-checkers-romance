@@ -112,31 +112,38 @@ function RoomPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
 
-  const myPlayer: Player = room && deviceId && room.p2_id === deviceId ? 2 : 1;
-  const isSeated =
-    !!room && !!deviceId && (room.p1_id === deviceId || room.p2_id === deviceId);
+  const [seat, setSeat] = useState<"p1" | "p2" | null>(null);
+  const myPlayer: Player = seat === "p2" ? 2 : 1;
+  const isSeated = seat !== null;
 
-  // Claim the second seat automatically.
+  // Resolve my seat, claiming the second one if it is free.
   useEffect(() => {
-    if (!room || !deviceId) return;
-    if (room.p1_id === deviceId || room.p2_id) return;
-    void supabase
-      .from("rooms")
-      .update({
-        p2_id: deviceId,
-        p2_name: getNickname() || "Player 2",
-        status: "playing",
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", room.id)
-      .eq("code", room.code)
-      .is("p2_id", null)
-      .select()
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setRoom(data as unknown as Room);
+    if (!room || !deviceId || seat) return;
+    let active = true;
+    void (async () => {
+      const { data: mine } = await supabase.rpc("room_seat", {
+        p_code: code,
+        p_player_id: deviceId,
       });
-  }, [room, deviceId]);
+      if (!active) return;
+      if (mine === "p1" || mine === "p2") {
+        setSeat(mine);
+        return;
+      }
+      if (room.p2_joined) return;
+      const { data: joined } = await supabase.rpc("join_room", {
+        p_code: code,
+        p_player_id: deviceId,
+        p_name: getNickname() || "Player 2",
+      });
+      if (!active) return;
+      setSeat("p2");
+      if (joined) setRoom(joined as unknown as Room);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [room, deviceId, seat, code]);
 
   function pushEmoji(emoji: string) {
     const id = Date.now() + Math.random();
