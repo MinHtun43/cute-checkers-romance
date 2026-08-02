@@ -179,25 +179,17 @@ function RoomPage() {
     async (nextBoard: Board, nextTurn: Player) => {
       if (!room) return;
       const winner = checkWinner(nextBoard, nextTurn);
-      const patch = {
-        board: serialize(nextBoard),
-        turn: nextTurn === 1 ? "p1" : "p2",
-        updated_at: new Date().toISOString(),
-        ...(winner
-          ? {
-              winner: winner === 1 ? "p1" : "p2",
-              status: "ended",
-              ...(winner === 1
-                ? { p1_score: room.p1_score + 1 }
-                : { p2_score: room.p2_score + 1 }),
-            }
-          : {}),
-      };
-      const { data } = await supabase.from("rooms").update(patch).eq("id", room.id).select().maybeSingle();
+      const { data } = await supabase.rpc("commit_move", {
+        p_code: code,
+        p_player_id: deviceId ?? "",
+        p_board: serialize(nextBoard),
+        p_turn: nextTurn === 1 ? "p1" : "p2",
+        p_winner: winner ? (winner === 1 ? "p1" : "p2") : null,
+      });
 
       if (data) setRoom(data as unknown as Room);
     },
-    [room],
+    [room, code, deviceId],
   );
 
   function onSquare(i: number) {
