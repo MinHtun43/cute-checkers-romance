@@ -159,7 +159,7 @@ function RoomPage() {
 
   const board: Board = localBoard ?? (room ? deserialize(room.board) : initialBoard());
   const turnPlayer: Player = room?.turn === "p2" ? 2 : 1;
-  const waiting = !room?.p2_id;
+  const waiting = !room?.p2_joined;
   const winnerPlayer: Player | null =
     room?.winner === "p1" ? 1 : room?.winner === "p2" ? 2 : null;
   const myTurn = !!room && !waiting && !winnerPlayer && turnPlayer === myPlayer && isSeated;
@@ -319,7 +319,7 @@ function RoomPage() {
 
       <HUD
         p1Name={room.p1_name}
-        p2Name={room.p2_id ? room.p2_name : "Waiting…"}
+        p2Name={room.p2_joined ? room.p2_name : "Waiting…"}
         p1Score={room.p1_score}
         p2Score={room.p2_score}
         turn={turnPlayer}
