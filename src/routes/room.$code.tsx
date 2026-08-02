@@ -46,9 +46,8 @@ type Room = {
   turn: "p1" | "p2";
   status: string;
   winner: string | null;
-  p1_id: string;
   p1_name: string;
-  p2_id: string | null;
+  p2_joined: boolean;
   p2_name: string;
   p1_score: number;
   p2_score: number;
