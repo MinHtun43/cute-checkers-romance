@@ -69,7 +69,7 @@ function Home() {
     setBusy(true);
     setError(null);
     setNickname(name || "Player 2");
-    const { data } = await supabase.from("rooms").select("code").eq("code", code).maybeSingle();
+    const { data } = await supabase.rpc("get_room", { p_code: code });
     if (!data) {
       setError("No room with that code. Double-check it?");
       setBusy(false);

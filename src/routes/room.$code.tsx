@@ -76,36 +76,41 @@ function RoomPage() {
   // Initial load + realtime sync
   useEffect(() => {
     let active = true;
-    void (async () => {
-      const { data } = await supabase.from("rooms").select("*").eq("code", code).maybeSingle();
+
+    const refresh = async (initial = false) => {
+      const { data } = await supabase.rpc("get_room", { p_code: code });
       if (!active) return;
       if (!data) {
-        setNotFound(true);
+        if (initial) setNotFound(true);
         return;
       }
-      setRoom(data as unknown as Room);
-    })();
+      const next = data as unknown as Room;
+      setRoom((prev) => {
+        if (prev && prev.updated_at === next.updated_at) return prev;
+        setLocalBoard(null);
+        setChainFrom(null);
+        setSelected(null);
+        return next;
+      });
+    };
+
+    void refresh(true);
+    const poll = setInterval(() => void refresh(), 1200);
 
     const channel = supabase
       .channel(`room-${code}`)
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "rooms", filter: `code=eq.${code}` },
-        (payload) => {
-          setRoom(payload.new as unknown as Room);
-          setLocalBoard(null);
-          setChainFrom(null);
-          setSelected(null);
-        },
-      )
       .on("broadcast", { event: "emoji" }, ({ payload }) => {
         pushEmoji((payload as { emoji: string }).emoji);
+      })
+      .on("broadcast", { event: "sync" }, () => {
+        void refresh();
       })
       .subscribe();
     channelRef.current = channel;
 
     return () => {
       active = false;
+      clearInterval(poll);
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
