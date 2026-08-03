@@ -320,15 +320,21 @@ function RoomPage() {
         waiting={waiting}
       />
 
-      <BoardView
-        board={board}
-        myPlayer={myPlayer}
-        selected={selected}
-        targets={targets}
-        lastMove={lastMove}
-        onSquare={onSquare}
-        disabled={!myTurn}
-      />
+      <div
+        className="transition-all duration-300"
+        style={{ opacity: myTurn ? 1 : 0.72, filter: myTurn ? "none" : "saturate(0.85)" }}
+      >
+        <BoardView
+          board={board}
+          myPlayer={myPlayer}
+          selected={selected}
+          targets={targets}
+          lastMove={lastMove}
+          onSquare={onSquare}
+          disabled={!myTurn}
+        />
+      </div>
+
 
       {waiting && (
         <p className="text-center text-sm text-muted-foreground">
