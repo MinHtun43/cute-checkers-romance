@@ -155,6 +155,30 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      get_room: {
+        Args: { p_code: string }
+        Returns: {
+          board: Json
+          code: string
+          created_at: string
+          id: string
+          p1_name: string
+          p1_score: number
+          p2_joined: boolean
+          p2_name: string
+          p2_score: number
+          status: string
+          turn: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       join_room: {
         Args: { p_code: string; p_name: string; p_player_id: string }
         Returns: {
