@@ -173,6 +173,14 @@ function RoomPage() {
     prevWinner.current = room.winner;
   }, [room, muted, winnerPlayer, myPlayer]);
 
+  // Turn-start sound
+  const prevMyTurn = useRef(false);
+  useEffect(() => {
+    if (myTurn && !prevMyTurn.current) playSound("turn", muted);
+    prevMyTurn.current = myTurn;
+  }, [myTurn, muted]);
+
+
   const targets = selected !== null ? movesForPiece(board, selected, myPlayer, chainFrom).map((m) => m.to) : [];
 
   const commit = useCallback(
