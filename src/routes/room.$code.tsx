@@ -51,6 +51,7 @@ type Room = {
   p2_name: string;
   p1_score: number;
   p2_score: number;
+  updated_at: string;
 };
 
 function RoomPage() {
@@ -143,7 +144,10 @@ function RoomPage() {
       });
       if (!active) return;
       setSeat("p2");
-      if (joined) setRoom(joined as unknown as Room);
+      if (joined) {
+        setRoom(joined as unknown as Room);
+        void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+      }
     })();
     return () => {
       active = false;
@@ -200,7 +204,10 @@ function RoomPage() {
         p_winner: (winner ? (winner === 1 ? "p1" : "p2") : null) as unknown as string,
       });
 
-      if (data) setRoom(data as unknown as Room);
+      if (data) {
+        setRoom(data as unknown as Room);
+        void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+      }
     },
     [room, code, deviceId],
   );
@@ -250,7 +257,10 @@ function RoomPage() {
       p_player_id: deviceId ?? "",
       p_board: serialize(fresh),
     });
-    if (data) setRoom(data as unknown as Room);
+    if (data) {
+      setRoom(data as unknown as Room);
+      void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+    }
   }
 
   function copyInvite() {
