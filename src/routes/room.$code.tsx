@@ -51,6 +51,7 @@ type Room = {
   p2_name: string;
   p1_score: number;
   p2_score: number;
+  updated_at: string;
 };
 
 function RoomPage() {
@@ -76,36 +77,41 @@ function RoomPage() {
   // Initial load + realtime sync
   useEffect(() => {
     let active = true;
-    void (async () => {
-      const { data } = await supabase.from("rooms").select("*").eq("code", code).maybeSingle();
+
+    const refresh = async (initial = false) => {
+      const { data } = await supabase.rpc("get_room", { p_code: code });
       if (!active) return;
       if (!data) {
-        setNotFound(true);
+        if (initial) setNotFound(true);
         return;
       }
-      setRoom(data as unknown as Room);
-    })();
+      const next = data as unknown as Room;
+      setRoom((prev) => {
+        if (prev && prev.updated_at === next.updated_at) return prev;
+        setLocalBoard(null);
+        setChainFrom(null);
+        setSelected(null);
+        return next;
+      });
+    };
+
+    void refresh(true);
+    const poll = setInterval(() => void refresh(), 1200);
 
     const channel = supabase
       .channel(`room-${code}`)
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "rooms", filter: `code=eq.${code}` },
-        (payload) => {
-          setRoom(payload.new as unknown as Room);
-          setLocalBoard(null);
-          setChainFrom(null);
-          setSelected(null);
-        },
-      )
       .on("broadcast", { event: "emoji" }, ({ payload }) => {
         pushEmoji((payload as { emoji: string }).emoji);
+      })
+      .on("broadcast", { event: "sync" }, () => {
+        void refresh();
       })
       .subscribe();
     channelRef.current = channel;
 
     return () => {
       active = false;
+      clearInterval(poll);
       void supabase.removeChannel(channel);
       channelRef.current = null;
     };
@@ -138,7 +144,10 @@ function RoomPage() {
       });
       if (!active) return;
       setSeat("p2");
-      if (joined) setRoom(joined as unknown as Room);
+      if (joined) {
+        setRoom(joined as unknown as Room);
+        void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+      }
     })();
     return () => {
       active = false;
@@ -195,7 +204,10 @@ function RoomPage() {
         p_winner: (winner ? (winner === 1 ? "p1" : "p2") : null) as unknown as string,
       });
 
-      if (data) setRoom(data as unknown as Room);
+      if (data) {
+        setRoom(data as unknown as Room);
+        void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+      }
     },
     [room, code, deviceId],
   );
@@ -245,7 +257,10 @@ function RoomPage() {
       p_player_id: deviceId ?? "",
       p_board: serialize(fresh),
     });
-    if (data) setRoom(data as unknown as Room);
+    if (data) {
+      setRoom(data as unknown as Room);
+      void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
+    }
   }
 
   function copyInvite() {
