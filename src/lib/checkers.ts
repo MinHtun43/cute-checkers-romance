@@ -41,6 +41,32 @@ export function jumpsFrom(board: Board, i: number): Move[] {
   if (!piece) return [];
   const [r, c] = rc(i);
   const moves: Move[] = [];
+
+  if (piece.k) {
+    // Flying king: scan each diagonal for the first piece; if it's an enemy,
+    // any empty square beyond it is a landing square.
+    for (const [dr, dc] of dirs(piece)) {
+      let rr = r + dr;
+      let cc = c + dc;
+      while (inBoard(rr, cc) && board[idx(rr, cc)] === null) {
+        rr += dr;
+        cc += dc;
+      }
+      if (!inBoard(rr, cc)) continue;
+      const target = board[idx(rr, cc)]!;
+      if (target.p === piece.p) continue;
+      const capturedAt = idx(rr, cc);
+      let lr = rr + dr;
+      let lc = cc + dc;
+      while (inBoard(lr, lc) && board[idx(lr, lc)] === null) {
+        moves.push({ from: i, to: idx(lr, lc), captured: capturedAt });
+        lr += dr;
+        lc += dc;
+      }
+    }
+    return moves;
+  }
+
   for (const [dr, dc] of dirs(piece)) {
     const mr = r + dr;
     const mc = c + dc;
@@ -61,6 +87,16 @@ function stepsFrom(board: Board, i: number): Move[] {
   const [r, c] = rc(i);
   const moves: Move[] = [];
   for (const [dr, dc] of dirs(piece)) {
+    if (piece.k) {
+      let rr = r + dr;
+      let cc = c + dc;
+      while (inBoard(rr, cc) && board[idx(rr, cc)] === null) {
+        moves.push({ from: i, to: idx(rr, cc), captured: null });
+        rr += dr;
+        cc += dc;
+      }
+      continue;
+    }
     const tr = r + dr;
     const tc = c + dc;
     if (!inBoard(tr, tc)) continue;
@@ -68,6 +104,7 @@ function stepsFrom(board: Board, i: number): Move[] {
   }
   return moves;
 }
+
 
 /** All legal moves for a player, honouring the forced-jump rule. */
 export function legalMoves(board: Board, player: Player, chainFrom: number | null = null): Move[] {
