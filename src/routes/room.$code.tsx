@@ -173,6 +173,14 @@ function RoomPage() {
     prevWinner.current = room.winner;
   }, [room, muted, winnerPlayer, myPlayer]);
 
+  // Turn-start sound
+  const prevMyTurn = useRef(false);
+  useEffect(() => {
+    if (myTurn && !prevMyTurn.current) playSound("turn", muted);
+    prevMyTurn.current = myTurn;
+  }, [myTurn, muted]);
+
+
   const targets = selected !== null ? movesForPiece(board, selected, myPlayer, chainFrom).map((m) => m.to) : [];
 
   const commit = useCallback(
@@ -312,15 +320,21 @@ function RoomPage() {
         waiting={waiting}
       />
 
-      <BoardView
-        board={board}
-        myPlayer={myPlayer}
-        selected={selected}
-        targets={targets}
-        lastMove={lastMove}
-        onSquare={onSquare}
-        disabled={!myTurn}
-      />
+      <div
+        className="transition-all duration-300"
+        style={{ opacity: myTurn ? 1 : 0.72, filter: myTurn ? "none" : "saturate(0.85)" }}
+      >
+        <BoardView
+          board={board}
+          myPlayer={myPlayer}
+          selected={selected}
+          targets={targets}
+          lastMove={lastMove}
+          onSquare={onSquare}
+          disabled={!myTurn}
+        />
+      </div>
+
 
       {waiting && (
         <p className="text-center text-sm text-muted-foreground">

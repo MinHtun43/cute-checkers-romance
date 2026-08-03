@@ -27,7 +27,7 @@ function tone(freq: number, start: number, dur: number, gain = 0.08, type: Oscil
   osc.stop(a.currentTime + start + dur + 0.05);
 }
 
-export type SoundName = "move" | "capture" | "king" | "win" | "lose" | "pop";
+export type SoundName = "move" | "capture" | "king" | "win" | "lose" | "pop" | "turn";
 
 export function playSound(name: SoundName, muted: boolean) {
   if (muted) return;
@@ -51,5 +51,10 @@ export function playSound(name: SoundName, muted: boolean) {
     case "pop":
       tone(880, 0, 0.08, 0.05, "sine");
       break;
+    case "turn":
+      tone(659, 0, 0.16, 0.05, "sine");
+      tone(988, 0.1, 0.22, 0.045, "triangle");
+      break;
+
   }
 }
