@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.lovable.cute_checkers_romance.twa",
+      "sha256_cert_fingerprints": [
+        "65:0A:5C:71:71:C6:51:10:23:12:28:9E:B4:18:BA:F4:B0:D2:C5:1D:9E:57:5A:D2:8A:F0:F9:4B:84:79:3A:E3"
+      ]
+    }
+  }
+]
