@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      game_rooms: {
+        Row: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        Insert: {
+          board_state: Json
+          created_at?: string
+          current_turn?: string
+          id?: string
+          player1_id: string
+          player1_name?: string
+          player2_id?: string | null
+          player2_name?: string
+          status?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Update: {
+          board_state?: Json
+          created_at?: string
+          current_turn?: string
+          id?: string
+          player1_id?: string
+          player1_name?: string
+          player2_id?: string | null
+          player2_name?: string
+          status?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Relationships: []
+      }
       room_players: {
         Row: {
           created_at: string
@@ -96,6 +138,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      cancel_match: {
+        Args: { p_id: string; p_player_id: string }
+        Returns: boolean
+      }
       commit_move: {
         Args: {
           p_board: Json
@@ -155,6 +201,72 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      find_match: {
+        Args: { p_board: Json; p_name: string; p_player_id: string }
+        Returns: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "game_rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      forfeit_match: {
+        Args: { p_id: string; p_player_id: string }
+        Returns: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "game_rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      get_match: {
+        Args: { p_id: string; p_player_id: string }
+        Returns: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "game_rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       get_room: {
         Args: { p_code: string }
         Returns: {
@@ -199,6 +311,34 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      match_move: {
+        Args: {
+          p_board: Json
+          p_id: string
+          p_player_id: string
+          p_turn: string
+          p_winner: string
+        }
+        Returns: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "game_rooms"
           isOneToOne: true
           isSetofReturn: false
         }
