@@ -7,16 +7,17 @@ import { getDeviceId, setNickname, getNickname } from "@/lib/player";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Love Checkers — Private 2-Player Draughts Online" },
+      { title: "Love Checkers — Play Checkers vs Bot or a Friend" },
       {
         name: "description",
         content:
-          "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions.",
+          "A cute, glowing 8x8 checkers game. Play single player against a bot, create a private room with a 4-digit code, or get matched with a random opponent online.",
       },
-      { property: "og:title", content: "Love Checkers — Private 2-Player Draughts Online" },
+      { property: "og:title", content: "Love Checkers — Play Checkers vs Bot or a Friend" },
       {
         property: "og:description",
-        content: "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time with emoji reactions.",
+        content:
+          "Single player vs bot, private 2-player rooms, or random online matches — cute real-time draughts with emoji reactions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,9 +30,12 @@ function randomCode() {
   return String(Math.floor(1000 + Math.random() * 9000));
 }
 
+type Mode = null | "bot" | "private";
+
 function Home() {
   const navigate = useNavigate();
   const [name, setName] = useState(getNickname() ?? "");
+  const [mode, setMode] = useState<Mode>(null);
   const [joinCode, setJoinCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +82,19 @@ function Home() {
     void navigate({ to: "/room/$code", params: { code } });
   }
 
+  function startBot(difficulty: "easy" | "medium") {
+    setNickname(name || "You");
+    void navigate({ to: "/bot", search: { d: difficulty } });
+  }
+
+  function startRandom() {
+    setNickname(name || "Player");
+    void navigate({ to: "/match" });
+  }
+
+  const modeCard =
+    "w-full rounded-2xl border border-border bg-card/70 px-4 py-3.5 text-left transition-transform hover:scale-[1.01] active:scale-95";
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-5 py-10">
       <div className="w-full max-w-md">
@@ -85,11 +102,11 @@ function Home() {
           <div className="text-5xl">💗♟️</div>
           <h1 className="pt-3 text-4xl font-bold tracking-tight">Love Checkers</h1>
           <p className="pt-2 text-sm text-muted-foreground">
-            A private 8×8 draughts board built for just the two of you.
+            A cute 8×8 draughts board — solo, private, or random.
           </p>
         </div>
 
-        <div className="glass mt-8 space-y-5 rounded-3xl p-6">
+        <div className="glass mt-8 space-y-4 rounded-3xl p-6">
           <label className="block">
             <span className="text-sm font-semibold">Your name</span>
             <input
@@ -101,46 +118,95 @@ function Home() {
             />
           </label>
 
-          <button
-            type="button"
-            onClick={() => void createRoom()}
-            disabled={busy}
-            className="w-full rounded-2xl px-5 py-3.5 text-base font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60"
-            style={{ backgroundImage: "var(--gradient-rose)", boxShadow: "var(--shadow-soft)" }}
-          >
-            Create private room
-          </button>
-
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span className="h-px flex-1 bg-border" />
-            or join with a code
-            <span className="h-px flex-1 bg-border" />
+          {/* Mode 1 — Bot */}
+          <div>
+            <button type="button" className={modeCard} onClick={() => setMode(mode === "bot" ? null : "bot")}>
+              <p className="text-base font-bold">🤖 Play against Bot</p>
+              <p className="text-xs text-muted-foreground">Single player, offline-friendly</p>
+            </button>
+            {mode === "bot" && (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => startBot("easy")}
+                  className="rounded-2xl px-4 py-3 text-sm font-semibold text-primary-foreground active:scale-95"
+                  style={{ backgroundImage: "var(--gradient-rose)" }}
+                >
+                  Easy 🌸
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startBot("medium")}
+                  className="rounded-2xl px-4 py-3 text-sm font-semibold text-primary-foreground active:scale-95"
+                  style={{ backgroundImage: "var(--gradient-violet)" }}
+                >
+                  Medium 🔥
+                </button>
+              </div>
+            )}
           </div>
 
-          <div className="flex gap-2">
-            <input
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
-              inputMode="numeric"
-              placeholder="1234"
-              className="w-full rounded-2xl border border-border bg-popover px-4 py-3 text-center text-2xl font-bold tracking-[0.4em] outline-none focus:ring-2 focus:ring-ring"
-            />
+          {/* Mode 2 — Private room */}
+          <div>
             <button
               type="button"
-              onClick={() => void joinRoom()}
-              disabled={busy}
-              className="shrink-0 rounded-2xl px-5 py-3 font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-95 disabled:opacity-60"
-              style={{ backgroundImage: "var(--gradient-violet)", boxShadow: "var(--shadow-soft)" }}
+              className={modeCard}
+              onClick={() => setMode(mode === "private" ? null : "private")}
             >
-              Join
+              <p className="text-base font-bold">🔒 Private Room</p>
+              <p className="text-xs text-muted-foreground">Play a friend with a 4-digit code</p>
             </button>
+            {mode === "private" && (
+              <div className="mt-2 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => void createRoom()}
+                  disabled={busy}
+                  className="w-full rounded-2xl px-5 py-3 text-base font-semibold text-primary-foreground transition-transform active:scale-95 disabled:opacity-60"
+                  style={{ backgroundImage: "var(--gradient-rose)", boxShadow: "var(--shadow-soft)" }}
+                >
+                  Create private room
+                </button>
+
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span className="h-px flex-1 bg-border" />
+                  or join with a code
+                  <span className="h-px flex-1 bg-border" />
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                    inputMode="numeric"
+                    placeholder="1234"
+                    className="w-full rounded-2xl border border-border bg-popover px-4 py-3 text-center text-2xl font-bold tracking-[0.4em] outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void joinRoom()}
+                    disabled={busy}
+                    className="shrink-0 rounded-2xl px-5 py-3 font-semibold text-primary-foreground transition-transform active:scale-95 disabled:opacity-60"
+                    style={{ backgroundImage: "var(--gradient-violet)", boxShadow: "var(--shadow-soft)" }}
+                  >
+                    Join
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
+
+          {/* Mode 3 — Random match */}
+          <button type="button" className={modeCard} onClick={startRandom}>
+            <p className="text-base font-bold">🌍 Online Random Match</p>
+            <p className="text-xs text-muted-foreground">Get paired with a stranger instantly</p>
+          </button>
 
           {error && <p className="text-center text-sm text-destructive">{error}</p>}
         </div>
 
         <p className="pt-6 text-center text-xs text-muted-foreground">
-          Two players only. No bots, no strangers — just your room code.
+          No sign-up needed — just pick a mode and play.
         </p>
       </div>
     </main>

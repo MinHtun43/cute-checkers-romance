@@ -9,6 +9,8 @@ export function HUD({
   turn,
   myPlayer,
   waiting,
+  opponentLabel = "THEIR TURN",
+  waitingLabel = "WAITING…",
 }: {
   p1Name: string;
   p2Name: string;
@@ -17,8 +19,11 @@ export function HUD({
   turn: Player;
   myPlayer: Player;
   waiting: boolean;
+  opponentLabel?: string;
+  waitingLabel?: string;
 }) {
   const myTurn = turn === myPlayer && !waiting;
+
 
   const Side = ({ name, score, player }: { name: string; score: number; player: Player }) => {
     const active = turn === player && !waiting;
@@ -40,7 +45,7 @@ export function HUD({
     );
   };
 
-  const label = waiting ? "WAITING…" : myTurn ? "YOUR TURN" : "THEIR TURN";
+  const label = waiting ? waitingLabel : myTurn ? "YOUR TURN" : opponentLabel;
 
   return (
     <div className="glass w-full overflow-hidden rounded-3xl p-2">
