@@ -95,6 +95,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Checkers" },
     ],
+    scripts: [
+      { src: "https://cdn.tailwindcss.com" }
+    ],
     links: [
       {
         rel: "stylesheet",
@@ -124,6 +127,17 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
+        <style>{`
+          [data-lovable-badge],
+          #lovable-badge,
+          a[href*="lovable.dev"],
+          a[href*="lovable.app"] {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+          }
+        `}</style>
       </head>
       <body>
         {children}
@@ -140,11 +154,8 @@ function RootComponent() {
     registerServiceWorker();
   }, []);
 
-
-
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );
