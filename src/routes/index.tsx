@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { initialBoard, serialize } from "@/lib/checkers";
-import { getDeviceId, setNickname, getNickname } from "@/lib/player";
+import { clearRandomMatchId, getDeviceId, setNickname, getNickname } from "@/lib/player";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -83,11 +83,13 @@ function Home() {
   }
 
   function startBot(difficulty: "easy" | "medium") {
+    clearRandomMatchId();
     setNickname(name || "You");
     void navigate({ to: "/bot", search: { d: difficulty } });
   }
 
   function startRandom() {
+    clearRandomMatchId();
     setNickname(name || "Player");
     void navigate({ to: "/match" });
   }
