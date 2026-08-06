@@ -223,6 +223,28 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      finish_abandoned_match: {
+        Args: { p_id: string; p_player_id: string }
+        Returns: {
+          board_state: Json
+          created_at: string
+          current_turn: string
+          id: string
+          player1_id: string
+          player1_name: string
+          player2_id: string | null
+          player2_name: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "game_rooms"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       forfeit_match: {
         Args: { p_id: string; p_player_id: string }
         Returns: {
