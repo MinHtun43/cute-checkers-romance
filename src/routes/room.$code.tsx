@@ -12,7 +12,13 @@ import {
   type Board,
   type Player,
 } from "@/lib/checkers";
-import { getDeviceId, getMuted, getNickname, setMuted as persistMuted } from "@/lib/player";
+import {
+  clearRandomMatchId,
+  getDeviceId,
+  getMuted,
+  getNickname,
+  setMuted as persistMuted,
+} from "@/lib/player";
 import { playSound } from "@/lib/sounds";
 import { BoardView } from "@/components/game/BoardView";
 import { HUD } from "@/components/game/HUD";
@@ -70,6 +76,7 @@ function RoomPage() {
   const prevWinner = useRef<string | null>(null);
 
   useEffect(() => {
+    clearRandomMatchId();
     setDeviceId(getDeviceId());
     setMutedState(getMuted());
   }, []);

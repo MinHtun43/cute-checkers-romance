@@ -10,7 +10,7 @@ import {
   type Player,
 } from "@/lib/checkers";
 import { chooseBotMove, type Difficulty } from "@/lib/bot";
-import { getMuted, getNickname, setMuted as persistMuted } from "@/lib/player";
+import { clearRandomMatchId, getMuted, getNickname, setMuted as persistMuted } from "@/lib/player";
 import { playSound } from "@/lib/sounds";
 import { BoardView } from "@/components/game/BoardView";
 import { HUD } from "@/components/game/HUD";
@@ -58,6 +58,7 @@ function BotPage() {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   useEffect(() => {
+    clearRandomMatchId();
     setMutedState(getMuted());
     setName(getNickname() || "You");
     return () => {
