@@ -13,7 +13,6 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerServiceWorker } from "../lib/register-sw";
 
-
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -95,9 +94,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: "Checkers" },
     ],
-    scripts: [
-      { src: "https://cdn.tailwindcss.com" }
-    ],
     links: [
       {
         rel: "stylesheet",
@@ -113,7 +109,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/icon-192.png" },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
-
   }),
 
   shellComponent: RootShell,
@@ -159,4 +154,4 @@ function RootComponent() {
       <Outlet />
     </QueryClientProvider>
   );
-}
+    }
