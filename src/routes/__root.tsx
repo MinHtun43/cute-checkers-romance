@@ -133,17 +133,6 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en">
       <head>
         <HeadContent />
-        <style>{`
-          [data-lovable-badge],
-          #lovable-badge,
-          a[href*="lovable.dev"],
-          a[href*="lovable.app"] {
-            display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            pointer-events: none !important;
-          }
-        `}</style>
       </head>
       <body>
         {children}

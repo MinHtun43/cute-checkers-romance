@@ -12,7 +12,14 @@ import {
   type Board,
   type Player,
 } from "@/lib/checkers";
-import { getDeviceId, getMuted, getNickname, setMuted as persistMuted } from "@/lib/player";
+import {
+  clearRandomMatchId,
+  getDeviceId,
+  getMuted,
+  getNickname,
+  setMuted as persistMuted,
+  setRandomMatchId,
+} from "@/lib/player";
 import { playSound } from "@/lib/sounds";
 import { BoardView } from "@/components/game/BoardView";
 import { HUD } from "@/components/game/HUD";
@@ -56,6 +63,7 @@ type Match = {
 function MatchPage() {
   const navigate = useNavigate();
   const [match, setMatch] = useState<Match | null>(null);
+  const [activeMatchId, setActiveMatchId] = useState<string | null>(null);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [muted, setMutedState] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
@@ -71,8 +79,10 @@ function MatchPage() {
   const prevWinner = useRef<string | null>(null);
 
   useEffect(() => {
+    clearRandomMatchId();
     setDeviceId(getDeviceId());
     setMutedState(getMuted());
+    return clearRandomMatchId;
   }, []);
 
   // Matchmaking: join a waiting room, or open one.
@@ -90,7 +100,11 @@ function MatchPage() {
         setError("Matchmaking is unavailable right now. Please try again.");
         return;
       }
-      setMatch(data as unknown as Match);
+      const next = data as unknown as Match;
+      matchRef.current = next;
+      setMatch(next);
+      setActiveMatchId(next.id);
+      setRandomMatchId(next.id);
     })();
     return () => {
       active = false;
@@ -118,7 +132,7 @@ function MatchPage() {
   }, []);
 
   // Live sync: realtime broadcast + presence, backed by a light poll.
-  const matchId = match?.id ?? null;
+  const matchId = activeMatchId;
   useEffect(() => {
     if (!matchId || !deviceId) return;
     let active = true;
@@ -127,6 +141,11 @@ function MatchPage() {
       const { data } = await supabase.rpc("get_match", { p_id: matchId, p_player_id: deviceId });
       if (!active || !data) return;
       const next = data as unknown as Match;
+      matchRef.current = next;
+      if (next.status === "finished") {
+        setActiveMatchId(null);
+        clearRandomMatchId();
+      }
       setMatch((prev) => {
         if (prev && prev.updated_at === next.updated_at) return prev;
         setLocalBoard(null);
@@ -147,7 +166,19 @@ function MatchPage() {
       .on("presence", { event: "leave" }, ({ key }) => {
         const current = matchRef.current;
         if (!current || key === deviceId) return;
-        if (current.status === "playing" && !current.winner) setForfeited(true);
+        if (current.status === "playing" && !current.winner) {
+          setForfeited(true);
+          setActiveMatchId(null);
+          clearRandomMatchId();
+          void supabase
+            .rpc("finish_abandoned_match", { p_id: current.id, p_player_id: deviceId })
+            .then(({ data }) => {
+              if (!data) return;
+              const finished = data as unknown as Match;
+              matchRef.current = finished;
+              setMatch(finished);
+            });
+        }
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") void channel.track({ at: Date.now() });
@@ -167,6 +198,8 @@ function MatchPage() {
     if (!deviceId) return;
     const bail = () => {
       const current = matchRef.current;
+      setActiveMatchId(null);
+      clearRandomMatchId();
       if (!current) return;
       if (current.status === "waiting" && !current.player2_id) {
         void supabase.rpc("cancel_match", { p_id: current.id, p_player_id: deviceId });
@@ -223,7 +256,13 @@ function MatchPage() {
         p_winner: (winner ? (winner === 1 ? "p1" : "p2") : null) as unknown as string,
       });
       if (data) {
-        setMatch(data as unknown as Match);
+        const next = data as unknown as Match;
+        matchRef.current = next;
+        setMatch(next);
+        if (next.status === "finished") {
+          setActiveMatchId(null);
+          clearRandomMatchId();
+        }
         void channelRef.current?.send({ type: "broadcast", event: "sync", payload: {} });
       }
     },
@@ -266,10 +305,13 @@ function MatchPage() {
   }
 
   async function cancelSearch() {
+    setActiveMatchId(null);
+    clearRandomMatchId();
     if (match && deviceId) {
       await supabase.rpc("cancel_match", { p_id: match.id, p_player_id: deviceId });
     }
     matchRef.current = null;
+    setMatch(null);
     void navigate({ to: "/" });
   }
 

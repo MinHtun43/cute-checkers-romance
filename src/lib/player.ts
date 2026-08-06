@@ -1,6 +1,7 @@
 const DEVICE_KEY = "love-checkers-device";
 const NAME_KEY = "love-checkers-name";
 const MUTE_KEY = "love-checkers-muted";
+const RANDOM_MATCH_KEY = "love-checkers-random-match";
 
 export function getDeviceId(): string {
   if (typeof window === "undefined") return "ssr";
@@ -30,4 +31,14 @@ export function getMuted(): boolean {
 export function setMuted(muted: boolean) {
   if (typeof window === "undefined") return;
   localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+}
+
+export function setRandomMatchId(id: string) {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(RANDOM_MATCH_KEY, id);
+}
+
+export function clearRandomMatchId() {
+  if (typeof window === "undefined") return;
+  sessionStorage.removeItem(RANDOM_MATCH_KEY);
 }
