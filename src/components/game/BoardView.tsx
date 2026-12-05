@@ -23,7 +23,7 @@ export function BoardView({
   return (
     <div className="glass rounded-3xl p-2 sm:p-3">
       <div className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-2xl">
-        {order.map((i) => {
+        {order.map((i, n) => {
           const [r, c] = rc(i);
           const dark = isDark(r, c);
           const piece = board[i];
@@ -44,6 +44,16 @@ export function BoardView({
                 outlineOffset: "-3px",
               }}
             >
+              {n % 8 === 0 && (
+                <span className="pointer-events-none absolute left-0.5 top-0.5 text-[9px] font-bold leading-none text-foreground/60 sm:text-[11px]">
+                  {8 - r}
+                </span>
+              )}
+              {n >= 56 && (
+                <span className="pointer-events-none absolute bottom-0.5 right-1 text-[9px] font-bold leading-none text-foreground/60 sm:text-[11px]">
+                  {String.fromCharCode(65 + c)}
+                </span>
+              )}
               {piece && (
                 <PieceView player={piece.p} king={piece.k} selected={selected === i} />
               )}
