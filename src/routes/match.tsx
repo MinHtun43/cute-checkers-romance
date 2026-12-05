@@ -29,13 +29,13 @@ import { WinModal } from "@/components/game/WinModal";
 export const Route = createFileRoute("/match")({
   head: () => ({
     meta: [
-      { title: "Online Random Match — Love Checkers" },
+      { title: "Online Random Match — Fun Checker" },
       {
         name: "description",
         content:
           "Get paired with a random opponent and play real-time 8×8 checkers online — instant matchmaking, live board sync and emoji reactions.",
       },
-      { property: "og:title", content: "Online Random Match — Love Checkers" },
+      { property: "og:title", content: "Online Random Match — Fun Checker" },
       {
         property: "og:description",
         content: "Instant random matchmaking for cute real-time checkers.",

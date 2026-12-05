@@ -22,13 +22,13 @@ export const Route = createFileRoute("/bot")({
   }),
   head: () => ({
     meta: [
-      { title: "Single Player vs Bot — Love Checkers" },
+      { title: "Single Player vs Bot — Fun Checker" },
       {
         name: "description",
         content:
           "Play 8×8 checkers solo against a bot on easy or medium difficulty, with flying kings, forced jumps and cute sounds.",
       },
-      { property: "og:title", content: "Single Player vs Bot — Love Checkers" },
+      { property: "og:title", content: "Single Player vs Bot — Fun Checker" },
       {
         property: "og:description",
         content: "Practise your draughts against an easy or medium bot opponent.",

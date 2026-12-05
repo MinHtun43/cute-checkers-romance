@@ -28,12 +28,12 @@ import { WinModal } from "@/components/game/WinModal";
 export const Route = createFileRoute("/room/$code")({
   head: () => ({
     meta: [
-      { title: "Private Room — Love Checkers" },
+      { title: "Private Room — Fun Checker" },
       {
         name: "description",
         content: "Your private 8×8 checkers room. Moves, captures and emoji reactions sync live between both players.",
       },
-      { property: "og:title", content: "Private Room — Love Checkers" },
+      { property: "og:title", content: "Private Room — Fun Checker" },
       {
         property: "og:description",
         content: "Join the room with the shared code and play cute real-time checkers together.",

@@ -7,13 +7,13 @@ import { clearRandomMatchId, getDeviceId, setNickname, getNickname } from "@/lib
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Love Checkers — Play Checkers vs Bot or a Friend" },
+      { title: "Fun Checker — Play Checkers vs Bot or a Friend" },
       {
         name: "description",
         content:
           "A cute, glowing 8x8 checkers game. Play single player against a bot, create a private room with a 4-digit code, or get matched with a random opponent online.",
       },
-      { property: "og:title", content: "Love Checkers — Play Checkers vs Bot or a Friend" },
+      { property: "og:title", content: "Fun Checker — Play Checkers vs Bot or a Friend" },
       {
         property: "og:description",
         content:
@@ -102,7 +102,7 @@ function Home() {
       <div className="w-full max-w-md">
         <div className="text-center">
           <div className="text-5xl">💗♟️</div>
-          <h1 className="pt-3 text-4xl font-bold tracking-tight">Love Checkers</h1>
+          <h1 className="pt-3 text-4xl font-bold tracking-tight">Fun Checker</h1>
           <p className="pt-2 text-sm text-muted-foreground">
             A cute 8×8 draughts board — solo, private, or random.
           </p>

@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Love Checkers",
-  "short_name": "Checkers",
+  "name": "Fun Checker",
+  "short_name": "Fun Checker",
   "description": "A cute, glowing 8x8 checkers game for two. Create a private room, share a 4-digit code, and play in real time.",
   "start_url": "/",
   "scope": "/",
